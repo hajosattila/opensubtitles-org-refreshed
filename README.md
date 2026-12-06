@@ -1,6 +1,6 @@
 # OpenSubtitles.org Refreshed
 
-Böngészős userscript, amely a klasszikus **OpenSubtitles.org** megszokott színvilágát és működését viszi tovább, néhány nézetet pedig modernebbé és áttekinthetőbbé tesz. A magyar felülethez készült és archivált magyar oldalakon teszteltük.
+Böngészős userscript, amely a klasszikus **OpenSubtitles.org** megszokott színvilágát és működését viszi tovább, néhány nézetet pedig modernebbé és áttekinthetőbbé tesz.
 
 [![Telepítés](https://img.shields.io/badge/Telep%C3%ADt%C3%A9s-userscript-34713c?style=for-the-badge)](https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js)
 

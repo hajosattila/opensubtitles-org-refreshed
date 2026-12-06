@@ -28,9 +28,8 @@ A találat sorának törzsére kattintva nyílik meg a részletpanel. A **Letöl
 
 A feliratadatok és a letöltések az OpenSubtitlesről származnak. A poszterek kereséséhez a szkript az IMDb címkeresőjét használja.
 
-## Képernyőképek és kiadások
+## Képernyőképek
 
-- [Képernyőképek mappája](images/)
-- [Kiadások és változások](https://github.com/hajosattila/opensubtitles-org-refreshed/releases)
+[Képernyőképek mappája](images/)
 
 Független felhasználói szkript. [MIT licenc](LICENSE)

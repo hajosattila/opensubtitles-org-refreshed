@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OpenSubtitles.org Refreshed
 // @namespace    https://www.opensubtitles.org/hu/
-// @version      1.10.0
+// @version      1.10.1
 // @description  Klasszikus OpenSubtitles, egy kis ráncfelvarrással.
 // @updateURL    https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js
 // @downloadURL  https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js
@@ -959,7 +959,18 @@
         const fields = input?.closest('table');
         if (!fields) return false;
 
-        form.parentElement.classList.add('os-upload-panel');
+        const panel = form.parentElement;
+        panel.classList.add('os-upload-panel');
+        const heading = panel.querySelector(':scope > h1');
+        const hint = panel.querySelector(':scope > .hint');
+        if (heading && hint && (heading.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+            const intro = [];
+            for (let node = heading.nextSibling; node !== hint; node = node.nextSibling) intro.push(node);
+            if (intro.some(node => node instanceof Element && node.matches('a.groovybutton')) &&
+                intro.every(node => !(node instanceof Element) || node.matches('br, a, b, strong, span'))) {
+                for (const node of intro) node.remove();
+            }
+        }
         const movie = form.querySelector('input[name="IDMovieImdb"]');
         for (const node of movie?.parentElement.childNodes ?? []) {
             if (node.nodeType === Node.TEXT_NODE && node.textContent.trim() === '-') node.textContent = '';
@@ -1030,6 +1041,13 @@
         if (!results && !editor) return false;
 
         page.classList.add('os-requests');
+        for (const heading of page.querySelectorAll('h1, h2, h3, h4, legend, strong, b')) {
+            if (/^felirat igénylése$/i.test(textOf(heading))) heading.classList.add('os-off');
+        }
+        for (const anchor of page.querySelectorAll('a[href*="//ai.opensubtitles.com" i]')) {
+            const box = anchor.closest('.msg');
+            if (box && !box.querySelector('form') && (!results || !box.contains(results))) box.classList.add('os-off');
+        }
         const ownRequests = [...page.querySelectorAll('a')].find(anchor => /^saját kéréseim$/i.test(textOf(anchor)));
         const toolbar = make('div', 'os-request-toolbar');
         if (ownRequests) toolbar.append(ownRequests);
@@ -1053,6 +1071,10 @@
                 if (open) movie.focus();
             });
             toolbar.append(button);
+            const wrapper = editor.parentElement;
+            if (wrapper.matches('.msg, fieldset') && (!results || !wrapper.contains(results))) {
+                wrapper.classList.add('os-request-controls');
+            }
             editor.before(toolbar);
         } else if (ownRequests && results) {
             results.before(toolbar);
@@ -1067,11 +1089,6 @@
                 if (!title) continue;
                 title.classList.add('os-request-title');
                 row.classList.add('os-request-result');
-            }
-        }
-        for (const box of page.querySelectorAll(':scope > .msg.hint')) {
-            if (box.querySelector('a[href*="ai.opensubtitles.com"]') && !box.querySelector('form, table')) {
-                box.classList.add('os-off');
             }
         }
         return true;
@@ -1395,10 +1412,8 @@
         .os-upload-panel > h1 {
             margin: 0 0 12px; font-size: 22px; text-align: start; color: #233020;
         }
-        .os-upload-panel > .hint { margin-block: 8px; line-height: 1.45; }
-        .os-upload-panel > a.groovybutton {
-            display: inline-block; margin-bottom: 4px !important; padding: 4px 8px;
-            border: 1px solid #bacdae; border-radius: 4px; background: #fff; color: #185da0;
+        .os-upload-panel > .hint {
+            margin-block: 8px; padding: 7px 9px; background-image: none; line-height: 1.45;
         }
         .os-workflow-fields { width: 100%; }
         .os-workflow-fields > tbody { display: block; }
@@ -1458,18 +1473,28 @@
             flex-wrap: wrap; gap: 8px 14px; margin: 10px 0;
         }
         .os-request-editor { width: 100%; max-width: none; }
+        .os-request-controls { margin: 0; padding: 0; border: 0; background: transparent; }
         .os-requests > h1 { margin: 10px 0 0; font-size: 22px; color: #233020; text-align: start; }
         .os-request-editor > fieldset { margin: 0; padding: 0; border: 0; }
-        .os-request-editor > fieldset > legend { padding: 0; font-size: 14px; font-weight: 600; }
         .os-request-list {
             max-width: 100%; overflow-x: auto; margin-block: 10px; border: 1px solid #c9d6bb;
             border-radius: 4px;
         }
         .os-request-list > :is(table, #search_results) { width: 100% !important; border: 0; margin: 0; }
-        .os-request-list :is(td, th) { padding: 5px 7px; }
+        .os-request-list :is(td, th) { padding: 5px 7px; vertical-align: middle; }
         .os-request-list :is(input:not([type]), input[type="text"], select) {
             box-sizing: border-box; max-width: 100%; min-height: 26px; padding: 3px 6px;
             border: 1px solid #aebfa2; border-radius: 4px; background: #fff;
+        }
+        .os-request-list :is(img, input[type="image"]) { vertical-align: middle; }
+        .os-request-list :is(th, td):has(input:not([type]), input[type="text"]):has(img, input[type="image"]) {
+            white-space: nowrap;
+        }
+        .os-request-list :is(th, td):has(img, input[type="image"]) :is(input:not([type]), input[type="text"]) {
+            max-width: calc(100% - 24px); margin-inline-end: 4px; vertical-align: middle;
+        }
+        .os-request-list :is(th, td):has(input:not([type]), input[type="text"]) :is(a:has(img), img, input[type="image"]) {
+            position: static !important; float: none !important; margin: 0 !important; vertical-align: middle;
         }
         .os-request-list .os-request-result > td { background: #f1f1f1 !important; }
         .os-request-list .os-request-result:nth-child(even) > td { background: #eef7df !important; }

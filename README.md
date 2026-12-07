@@ -1,30 +1,30 @@
 # OpenSubtitles.org Refreshed
 
-Böngészős userscript, amely a klasszikus **OpenSubtitles.org** megszokott színvilágát és működését viszi tovább, néhány nézetet pedig modernebbé és áttekinthetőbbé tesz.
+Ezzel a szkripttel a jól ismert **OpenSubtitles.org** kap egy kis frissítést. A színek ismerősek, a keresés és a feliratok közötti böngészés viszont kényelmesebb.
 
 [![Telepítés](https://img.shields.io/badge/Telep%C3%ADt%C3%A9s-userscript-34713c?style=for-the-badge)](https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js)
 
-## A legfontosabb újdonságok
+## Mi változik az oldalon?
 
-- **Poszteres főoldal és találati lista.** Az új feliratok kártyákon jelennek meg, a találatoknál pedig IMDb-poszterek segítik a tájékozódást. Sorozatepizódoknál a szkript lehetőség szerint a sorozat borítóját mutatja.
-- **Olvashatóbb keresési javaslatok.** A legördülő lista a keresőmezőhöz igazodik, és külön mutatja a címet, az évszámot és az elérhető feliratok számát.
-- **Tömör lista egy kiválasztott filmhez.** Felül közös poszter, IMDb-értékelés és lenyitható filmismertető jelenik meg. Alatta rövid sorokban hasonlíthatók össze a feliratverziók.
-- **Lenyitható feliratpanel.** Egy helyen érhetők el a fájlok, a feltöltő megjegyzése, az NFO, az AI-fordítás és a hozzászólások. A letöltési linkek közvetlenül elérhetők, az új hozzászólás mezője a panelen belül nyílik meg.
-- **Áttekinthetőbb elrendezés.** A kereső és a fejléc rendezettebb, a keresés fölötti promóciós sáv és néhány hirdetési blokk helye felszabadul.
+- **Poszteres főoldal és találati lista.** A főoldalon kártyákon láthatod az új feliratokat. A találatok mellé IMDb-poszter kerül, az epizódok mellé pedig lehetőség szerint a sorozat borítója.
+- **Olvashatóbb keresési javaslatok.** Gépelés közben külön látszik a cím, az évszám és az is, hogy hány felirat érhető el.
+- **Tömör lista egy kiválasztott filmhez.** Ha kiválasztasz egy filmet, felül látod a posztert, az IMDb-pontszámot és a lenyitható ismertetőt. Alatta tömör sorokban hasonlíthatod össze a feliratverziókat.
+- **Lenyitható feliratpanel.** Nyisd le a találatot, és ott lesznek a letölthető fájlok, a feltöltő megjegyzése, az NFO, az AI-fordítás és a hozzászólások.
+- **Áttekinthetőbb elrendezés.** A fejléc és a kereső rendezettebb, és néhány promóciós blokk is eltűnik az útból.
 
 ## Telepítés
 
 1. Telepíts egy userscript-kezelőt a böngésződbe. [Violentmonkey](https://violentmonkey.github.io/get-it/) · [Tampermonkey](https://www.tampermonkey.net/)
-2. Kattints a fenti **Telepítés** gombra, vagy nyisd meg a [nyers szkriptfájlt](https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js). A bővítmény telepítőablakában hagyd jóvá a szkript hozzáadását.
+2. Kattints a fenti **Telepítés** gombra, vagy nyisd meg a [nyers szkriptfájlt](https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js). Amikor megnyílik a bővítmény ablaka, erősítsd meg a telepítést.
 3. Nyisd meg vagy frissítsd az [OpenSubtitles.org magyar felületét](https://www.opensubtitles.org/hu).
 
 Kézzel is telepíthető. Hozz létre egy új szkriptet a bővítményben, másold be a teljes [`opensubtitles.user.js`](opensubtitles.user.js) fájlt, majd mentsd el.
 
-Ha korábban kézzel telepítetted, a meglévő példány tartalmát cseréld le. A következő verziókat a bővítmény frissítéskeresése tölti le, ha az automatikus frissítés engedélyezve van.
+Ha korábban kézzel telepítetted, a meglévő példány tartalmát cseréld le. Ha engedélyezted az automatikus frissítést, a bővítmény intézi a további verziók letöltését.
 
 ## Használat
 
-A találat sorának törzsére kattintva nyílik meg a részletpanel. A **Letöltés** az OpenSubtitles letöltési linkjét használja. Az **Új hozzászólás** helyben nyitja meg a mezőt. Az oldal egyes műveleteihez, például a hozzászólás elküldéséhez, bejelentkezés szükséges.
+A felirat részleteihez kattints a találat sorára. A **Letöltés** közvetlenül az OpenSubtitles letöltését indítja. Az **Új hozzászólás** ugyanitt nyit egy szövegmezőt. A hozzászólás elküldéséhez jelentkezz be az OpenSubtitles-fiókodba.
 
 A feliratadatok és a letöltések az OpenSubtitlesről származnak. A poszterek kereséséhez a szkript az IMDb címkeresőjét használja.
 

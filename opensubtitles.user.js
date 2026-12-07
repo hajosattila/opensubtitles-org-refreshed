@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         OpenSubtitles.org Refreshed
-// @namespace    opensubtitles-local
+// @namespace    https://www.opensubtitles.org/hu/
 // @version      1.9.0
 // @description  Klasszikus OpenSubtitles, egy kis ráncfelvarrással.
 // @updateURL    https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js

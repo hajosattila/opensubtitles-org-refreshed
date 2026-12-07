@@ -21,10 +21,10 @@ Kattints egy előnézetre a teljes kép megnyitásához.
 <table>
   <tr>
     <td width="50%" align="center" valign="top"><strong>Filmek és sorozatok a listában</strong><br><a href="https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/images/05-filmek-es-sorozatok.png"><img src="images/previews/05-filmek-es-sorozatok.png" alt="Filmek és sorozatepizódok a poszteres feliratlistában" width="350"></a></td>
-    <td width="50%" align="center" valign="top"><strong>Keresési javaslatok</strong><br><a href="https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/images/02-keresesi-javaslatok.png"><img src="images/previews/02-keresesi-javaslatok.png" alt="Keresési javaslatok címmel, évszámmal és feliratszámmal" width="350"></a></td>
+    <td width="50%" align="center" valign="top"><strong>Részletek és hozzászólás</strong><br><a href="https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/images/04-lenyilo-reszletek.png"><img src="images/previews/04-lenyilo-reszletek.png" alt="Lenyíló feliratpanel megnyitott hozzászólásmezővel" width="350"></a></td>
   </tr>
   <tr>
-    <td width="50%" align="center" valign="top"><strong>Részletek és hozzászólás</strong><br><a href="https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/images/04-lenyilo-reszletek.png"><img src="images/previews/04-lenyilo-reszletek.png" alt="Lenyíló feliratpanel megnyitott hozzászólásmezővel" width="350"></a></td>
+    <td width="50%" align="center" valign="top"><strong>Keresési javaslatok</strong><br><a href="https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/images/02-keresesi-javaslatok.png"><img src="images/previews/02-keresesi-javaslatok.png" alt="Keresési javaslatok címmel, évszámmal és feliratszámmal" width="350"></a></td>
     <td width="50%" align="center" valign="top"><strong>Egy film feliratai</strong><br><a href="https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/images/03-filmnezeti-lista.png"><img src="images/previews/03-filmnezeti-lista.png" alt="Kompakt feliratlista a Ragyogás filmoldalán" width="350"></a></td>
   </tr>
   <tr>

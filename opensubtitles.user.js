@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OpenSubtitles.org Refreshed
 // @namespace    https://www.opensubtitles.org/hu/
-// @version      1.9.1
+// @version      1.10.0
 // @description  Klasszikus OpenSubtitles, egy kis ráncfelvarrással.
 // @updateURL    https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js
 // @downloadURL  https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js
@@ -38,13 +38,16 @@
         }
     }
 
-    const table = document.querySelector('table#search_results');
+    const workflow = /^\/hu\/(upload|request)(?:\/|$)/i.exec(location.pathname)?.[1]?.toLowerCase();
+    const workflowPage = workflow ? document.querySelector('.content') : null;
+    const table = workflow ? null : document.querySelector('table#search_results');
     const filmPage = Boolean(table && /\/(?:idmovie|idmovieimdb)-\d+(?:\/|$)/i.test(location.pathname));
     const searchPage = /^\/(?:[a-z]{2,3}\/)?search(?:\/|$)/i.test(location.pathname)
         ? document.querySelector('.content:has(#searchform)') : null;
     const home = !table && /^\/(?:[a-z]{2,3}(?:\/search(?:\/subs)?)?\/?|search\/?)?$/i.test(location.pathname)
         ? document.querySelector('.content:has(#searchform)') : null;
-    if ((!table && !home && !searchPage) || table?.classList.contains('os-list') ||
+    if ((!table && !home && !searchPage && !workflowPage) || table?.classList.contains('os-list') ||
+        workflowPage?.classList.contains('os-workflow') ||
         home?.classList.contains('os-home') || (!table && searchPage?.classList.contains('os-header-centered'))) return;
 
     const make = (tag, cls = '', text = '') => {
@@ -889,17 +892,20 @@
     }
 
     function centerHeader(page) {
+        if (!page || page.classList.contains('os-header-centered')) return;
         const form = page?.querySelector('#search_field #searchform');
         const submit = form?.querySelector('#search_submit');
-        if (!submit || page.classList.contains('os-header-centered')) return;
+        if (!submit && !page.classList.contains('os-workflow')) return;
 
-        const row = submit.parentElement;
         const logo = page.querySelector('.header > .logo');
         const count = page.querySelector('.bar .slogan');
         if (logo && count) {
             logo.append(make('span', 'os-header-count', textOf(count)));
             count.remove();
         }
+        page.classList.add('os-header-centered');
+        if (!submit) return;
+        const row = submit.parentElement;
 
         function moveToSearchRow(node, className) {
             const oldParent = node.parentElement;
@@ -925,9 +931,150 @@
         if (indicator && !row.contains(indicator)) moveToSearchRow(indicator, 'os-search-indicator');
 
         row.classList.add('os-search-row');
-        page.classList.add('os-header-centered');
         const input = form.querySelector('#search_text');
         if (input) alignSuggestions(input);
+    }
+
+    function styleWorkflowFields(form, fields) {
+        if (!fields) return;
+        fields.classList.add('os-workflow-fields');
+        const controls = fields.querySelectorAll('input:not([type="hidden"], [type="submit"], [type="reset"], [type="button"]), select, textarea');
+        for (const [index, control] of [...controls].entries()) {
+            if (control.getAttribute('placeholder') === 'You can type moviename') {
+                control.setAttribute('placeholder', 'Film címe vagy IMDb-azonosító');
+            }
+            const cell = control.closest('td');
+            const label = cell?.previousElementSibling;
+            if (!label || control.labels?.length || control.hasAttribute('aria-label') ||
+                control.hasAttribute('aria-labelledby')) continue;
+            if (!label.id) label.id = `os-workflow-label-${index}`;
+            control.setAttribute('aria-labelledby', label.id);
+        }
+        form.classList.add('os-workflow-form');
+    }
+
+    function styleUpload(page) {
+        const form = page.querySelector('form#upload');
+        const input = form?.querySelector('input[type="file"]');
+        const fields = input?.closest('table');
+        if (!fields) return false;
+
+        form.parentElement.classList.add('os-upload-panel');
+        const movie = form.querySelector('input[name="IDMovieImdb"]');
+        for (const node of movie?.parentElement.childNodes ?? []) {
+            if (node.nodeType === Node.TEXT_NODE && node.textContent.trim() === '-') node.textContent = '';
+        }
+        const release = form.querySelector('input[name="MovieReleaseName"]')?.closest('tr');
+        const fileRows = [...fields.rows].filter(row => row.querySelector('input[type="file"]') ||
+            row.id === 'single_upload');
+        const fileHeading = fileRows[0]?.previousElementSibling;
+        const fps = form.querySelector('select[name="MovieFPS"]')?.closest('tr');
+        const translator = form.querySelector('input[name="SubTranslator"]')?.closest('tr');
+        if (release && fps && fileHeading?.querySelector('h3')) {
+            const group = [fileHeading, ...fileRows, release, fps];
+            if (translator) group.push(translator);
+            movie?.closest('tr')?.after(...group);
+        }
+
+        const multiLabel = fields.querySelector('#multiple_upload > td:first-child');
+        if (multiLabel) multiLabel.textContent = 'Fájlok kiválasztása';
+        const multiInput = form.querySelector('input[type="file"][multiple]');
+        if (multiInput) {
+            const names = make('output', 'os-upload-file-names');
+            multiInput.after(names);
+            const showNames = () => {
+                names.textContent = [...multiInput.files].map(file => file.name).join('\n');
+            };
+            multiInput.addEventListener('change', showNames);
+            form.addEventListener('reset', () => requestAnimationFrame(showNames));
+            showNames();
+        }
+        const options = [...fields.querySelectorAll('input:is([name="HearingImpaired"], [name="HighDefinition"], [name="ForeignPartsOnly"])')]
+            .map(control => control.closest('tr'));
+        const machine = fields.querySelector('#auto_translated, input[name="AutoTranslation"]')?.closest('tr');
+        if (machine) options.push(machine);
+        if (options.length) {
+            const row = make('tr', 'os-upload-options-toggle');
+            const cell = row.insertCell();
+            cell.colSpan = 2;
+            const button = make('button', 'os-workflow-button', 'További beállítások');
+            button.type = 'button';
+            const ids = options.map((option, index) => {
+                option.classList.add('os-upload-option');
+                return option.id || (option.id = `os-upload-option-${index}`);
+            });
+            button.setAttribute('aria-controls', ids.join(' '));
+            const setOptions = open => {
+                form.classList.toggle('os-upload-options-open', open);
+                button.setAttribute('aria-expanded', String(open));
+            };
+            setOptions(options.some(option => option.querySelector('input:checked')));
+            button.addEventListener('click', () => setOptions(button.getAttribute('aria-expanded') === 'false'));
+            cell.append(button);
+            options[0].before(row);
+        }
+        styleWorkflowFields(form, fields);
+        return true;
+    }
+
+    function styleRequests(page) {
+        const tables = [...page.querySelectorAll('table')];
+        const titleLink = 'a[href*="/requestd/"]';
+        const results = [...page.querySelectorAll(titleLink)].find(anchor => anchor.closest('table'))?.closest('table') ??
+            tables.find(table => [...table.rows].slice(0, 2).some(row =>
+                [...row.cells].some(cell => /^(?:a film címe|filmcím)$/i.test(textOf(cell)))));
+        const movie = page.querySelector('form input[name="IDMovieImdb" i], form input.imdb-autocomplete');
+        const form = movie?.form;
+        const fields = movie?.closest('table');
+        const editor = results && form?.contains(results) ? fields : form;
+        if (!results && !editor) return false;
+
+        page.classList.add('os-requests');
+        const ownRequests = [...page.querySelectorAll('a')].find(anchor => /^saját kéréseim$/i.test(textOf(anchor)));
+        const toolbar = make('div', 'os-request-toolbar');
+        if (ownRequests) toolbar.append(ownRequests);
+        if (editor && (!results || !editor.contains(results))) {
+            const button = make('button', 'os-workflow-button os-workflow-primary', 'Új kérés');
+            button.type = 'button';
+            if (!editor.id) editor.id = 'os-request-editor';
+            button.setAttribute('aria-controls', editor.id);
+            const setEditor = open => {
+                editor.hidden = !open;
+                button.setAttribute('aria-expanded', String(open));
+            };
+            styleWorkflowFields(form, fields);
+            editor.classList.add('os-request-editor');
+            // Leave prefilled requests and server-side validation feedback visible.
+            setEditor(Boolean(movie.value || form.querySelector('textarea')?.value ||
+                form.querySelector('.error, [role="alert"]')));
+            button.addEventListener('click', () => {
+                const open = editor.hidden;
+                setEditor(open);
+                if (open) movie.focus();
+            });
+            toolbar.append(button);
+            editor.before(toolbar);
+        } else if (ownRequests && results) {
+            results.before(toolbar);
+        }
+
+        if (results) {
+            const viewport = make('div', 'os-request-list');
+            results.before(viewport);
+            viewport.append(results);
+            for (const row of results.rows) {
+                const title = row.querySelector(titleLink)?.closest('td');
+                if (!title) continue;
+                title.classList.add('os-request-title');
+                row.classList.add('os-request-result');
+            }
+        }
+        for (const box of page.querySelectorAll(':scope > .msg.hint')) {
+            if (box.querySelector('a[href*="ai.opensubtitles.com"]') && !box.querySelector('form, table')) {
+                box.classList.add('os-off');
+            }
+        }
+        return true;
     }
 
     function alignCarouselRatings(carousel) {
@@ -1036,7 +1183,7 @@
         for (const column of waste) row.cells[column].classList.add('os-off');
     }
     const styled = rows.filter(addCard).length;
-    const content = table?.closest('.content') ?? home ?? searchPage;
+    const content = table?.closest('.content') ?? home ?? searchPage ?? workflowPage;
     if (styled || waste.length) content?.querySelector('#msg.msg.hint')?.classList.add('os-off');
     if (styled) {
         head?.classList.add('os-off');
@@ -1045,6 +1192,8 @@
         if (filmPage) styleFilmPage(content);
     }
     const homeStyled = home && styleHome(home);
+    const workflowStyled = workflowPage && (workflow === 'upload' ? styleUpload(workflowPage) : styleRequests(workflowPage));
+    if (workflowStyled) workflowPage.classList.add('os-workflow');
 
     const style = make('style');
     style.textContent = `
@@ -1237,6 +1386,111 @@
             background: #f8fbf5; color: #185da0; text-decoration: none;
         }
         .os-film-page .os-actions > a:hover { background: #e8f4d5; }
+        .content.os-workflow { width: min(1000px, calc(100% - 16px)); margin-inline: auto; }
+        .os-workflow > #n3twork, .os-workflow [hidden].os-request-editor { display: none !important; }
+        .os-upload-panel, .os-request-editor {
+            box-sizing: border-box; max-width: 760px; margin: 10px auto; padding: 14px;
+            border: 1px solid #c9d6bb; border-radius: 4px; background: #f8fbf5; text-align: start;
+        }
+        .os-upload-panel > h1 {
+            margin: 0 0 12px; font-size: 22px; text-align: start; color: #233020;
+        }
+        .os-upload-panel > .hint { margin-block: 8px; line-height: 1.45; }
+        .os-upload-panel > a.groovybutton {
+            display: inline-block; margin-bottom: 4px !important; padding: 4px 8px;
+            border: 1px solid #bacdae; border-radius: 4px; background: #fff; color: #185da0;
+        }
+        .os-workflow-fields { width: 100%; }
+        .os-workflow-fields > tbody { display: block; }
+        .os-workflow-fields > tbody > tr {
+            display: grid; grid-template-columns: minmax(135px, 30%) minmax(0, 1fr);
+            align-items: start; gap: 5px 12px; padding-block: 4px;
+        }
+        .os-workflow-fields > tbody > tr > td {
+            box-sizing: border-box; width: auto !important; min-width: 0; padding: 0;
+            background: transparent !important; white-space: normal; overflow-wrap: anywhere;
+        }
+        .os-workflow-fields > tbody > tr > td:only-child { grid-column: 1 / -1; }
+        .os-workflow-fields h3 {
+            margin: 6px 0 1px; padding: 5px 0; border-top: 1px solid #d5e0cb;
+            color: #233020; font-size: 14px;
+        }
+        .os-workflow-fields > tbody > tr:has(h3):first-child h3 { border-top: 0; }
+        .os-workflow-fields > tbody > tr > td:first-child:not(:only-child) { padding-top: 6px; }
+        .os-workflow-fields :is(input:not([type]), input[type="text"], select, textarea) {
+            box-sizing: border-box; width: min(100%, 430px); min-height: 30px;
+            border: 1px solid #aebfa2; border-radius: 4px; background: #fff;
+            padding: 5px 7px; color: #233020; font: inherit;
+        }
+        .os-workflow-fields textarea { min-height: 80px; resize: vertical; }
+        .os-workflow-fields td:has(> input[name="IDMovieImdb"]) > a {
+            display: block; width: fit-content; margin-top: 4px; white-space: normal;
+        }
+        .os-workflow-fields input[type="file"] {
+            box-sizing: border-box; display: block; width: min(100%, 430px); max-width: 100%;
+            border: 1px dashed #aebfa2; border-radius: 4px; padding: 8px; background: #fff;
+        }
+        .os-upload-file-names { display: block; margin-top: 4px; white-space: pre-line; }
+        .os-upload-file-names:empty { display: none; }
+        .os-workflow-fields input::file-selector-button { margin-inline-end: 8px; }
+        .os-workflow-button, .os-workflow-fields :is(input[type="submit"], input[type="reset"]) {
+            padding: 5px 10px; min-height: 28px; border: 1px solid #bacdae; border-radius: 4px;
+            background: #fff; color: #185da0; font: inherit; cursor: pointer;
+        }
+        .os-workflow-fields input::file-selector-button {
+            padding: 5px 10px; border: 1px solid #bacdae; border-radius: 4px;
+            background: #f8fbf5; color: #185da0; font: inherit; cursor: pointer;
+        }
+        .os-workflow-primary, .os-workflow-fields input[type="submit"] {
+            background: #d7edbc; color: #233020; border-color: #9cbe80; font-weight: 600;
+        }
+        .os-workflow-fields input:disabled { opacity: .6; cursor: default; }
+        .os-workflow :is(a, button, input, select, textarea):focus-visible {
+            outline: 2px solid #185da0; outline-offset: 2px;
+        }
+        .os-workflow-fields .os-upload-options-toggle { margin-top: 4px; }
+        .os-upload-option input[type="checkbox"] + img { display: none; }
+        .os-workflow-form:not(.os-upload-options-open) .os-upload-option:has(input[type="checkbox"]) {
+            display: none !important;
+        }
+        .os-request-toolbar {
+            display: flex; justify-content: flex-end; align-items: center;
+            flex-wrap: wrap; gap: 8px 14px; margin: 10px 0;
+        }
+        .os-request-editor { width: 100%; max-width: none; }
+        .os-requests > h1 { margin: 10px 0 0; font-size: 22px; color: #233020; text-align: start; }
+        .os-request-editor > fieldset { margin: 0; padding: 0; border: 0; }
+        .os-request-editor > fieldset > legend { padding: 0; font-size: 14px; font-weight: 600; }
+        .os-request-list {
+            max-width: 100%; overflow-x: auto; margin-block: 10px; border: 1px solid #c9d6bb;
+            border-radius: 4px;
+        }
+        .os-request-list > :is(table, #search_results) { width: 100% !important; border: 0; margin: 0; }
+        .os-request-list :is(td, th) { padding: 5px 7px; }
+        .os-request-list :is(input:not([type]), input[type="text"], select) {
+            box-sizing: border-box; max-width: 100%; min-height: 26px; padding: 3px 6px;
+            border: 1px solid #aebfa2; border-radius: 4px; background: #fff;
+        }
+        .os-request-list .os-request-result > td { background: #f1f1f1 !important; }
+        .os-request-list .os-request-result:nth-child(even) > td { background: #eef7df !important; }
+        .os-request-list .os-request-title { text-align: start; overflow-wrap: anywhere; }
+        .os-request-list .os-request-title a { font-weight: 600; }
+        @media (max-width: 600px) {
+            .os-workflow-fields > tbody > tr { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+            .os-workflow-fields > tbody > tr > td:first-child:not(:only-child) { padding-top: 0; }
+            .os-request-list > table, .os-request-list > table > tbody { display: block; }
+            .os-request-list tr {
+                display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 5px 8px;
+            }
+            .os-request-list .os-request-result:nth-child(even) { background: #eef7df; }
+            .os-request-list .os-request-result:nth-child(odd) { background: #f1f1f1; }
+            .os-request-list .os-request-result > td {
+                box-sizing: border-box; width: auto !important; min-width: 0; padding: 0;
+                border: 0; background: transparent !important;
+            }
+            .os-request-list .os-request-result > .os-request-title { order: -1; flex-basis: 100%; }
+            .os-request-list :is(input, select) { box-sizing: border-box; max-width: 100%; }
+        }
         @media (max-width: 460px) {
             .os-suggestions li.s .count { max-width: 82px; overflow-wrap: anywhere; }
             .os-film-summary { gap: 10px; padding: 9px; }
@@ -1315,5 +1569,5 @@
         }
     `;
     document.head.append(style);
-    if (styled || homeStyled || searchPage) centerHeader(content);
+    if (styled || homeStyled || searchPage || workflowStyled) centerHeader(content);
 })();

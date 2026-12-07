@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OpenSubtitles.org Refreshed
 // @namespace    https://www.opensubtitles.org/hu/
-// @version      1.10.3
+// @version      1.10.4
 // @description  Klasszikus OpenSubtitles, egy kis ráncfelvarrással.
 // @updateURL    https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js
 // @downloadURL  https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js
@@ -1327,7 +1327,12 @@
         .os-header-centered #search_text {
             box-sizing: border-box; width: min(320px, 100%); height: 26px; margin: 0;
         }
-        .os-header-centered #search_submit { margin: 0; min-height: 26px; padding-inline: 8px; }
+        .os-header-centered #search_submit {
+            appearance: none; box-sizing: border-box; height: 26px; margin: 0; padding: 0 10px;
+            border: 1px solid; border-radius: 4px; font: inherit;
+        }
+        .os-header-centered #search_submit:hover { background: #c9e6a8; }
+        .os-header-centered #search_submit:focus-visible { outline: 2px solid #185da0; outline-offset: 2px; }
         .os-header-centered .os-search-row .ui-multiselect { min-height: 26px; margin: 0; }
         .os-search-advanced a {
             display: inline-flex; align-items: center; box-sizing: border-box; min-height: 26px;
@@ -1457,7 +1462,7 @@
             padding: 5px 10px; border: 1px solid #bacdae; border-radius: 4px;
             background: #f8fbf5; color: #185da0; font: inherit; cursor: pointer;
         }
-        .os-workflow-primary, .os-workflow-fields input[type="submit"] {
+        .os-header-centered #search_submit, .os-workflow-primary, .os-workflow-fields input[type="submit"] {
             background: #d7edbc; color: #233020; border-color: #9cbe80; font-weight: 600;
         }
         .os-workflow-fields input:disabled { opacity: .6; cursor: default; }

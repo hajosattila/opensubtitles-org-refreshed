@@ -1,6 +1,6 @@
 # OpenSubtitles.org Refreshed
 
-<img src="images/previews/01-talalati-lista.png" alt="Az OpenSubtitles.org Refreshed poszteres találati listája" width="840">
+<a href="https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/images/01-talalati-lista.png"><img src="images/previews/01-talalati-lista.png" alt="Az OpenSubtitles.org Refreshed poszteres találati listája" width="840"></a>
 
 Az **OpenSubtitles.org Refreshed** a klasszikus oldal színvilágát viszi tovább, poszteres találati listával és olvashatóbb keresési javaslatokkal. Ha kiválasztasz egy filmet, az összes feliratverzióját egy közös poszter alatt böngészheted. Egy találatot lenyitva rögtön látod a letölthető fájlokat, a feltöltő megjegyzését és a hozzászólásokat.
 

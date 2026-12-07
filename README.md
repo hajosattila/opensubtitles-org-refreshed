@@ -31,6 +31,9 @@ Kattints egy előnézetre a teljes kép megnyitásához.
     <td width="50%" align="center" valign="top"><strong>Igényelt feliratok</strong><br><a href="https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/images/06-igenyelt-feliratok.png"><img src="images/previews/06-igenyelt-feliratok.png" alt="Igényelt feliratok listája szűrőkkel és az Új kérés gombbal" width="350"></a></td>
     <td width="50%" align="center" valign="top"><strong>Felirat feltöltése</strong><br><a href="https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/images/07-felirat-feltoltese.png"><img src="images/previews/07-felirat-feltoltese.png" alt="A feliratfeltöltő űrlap filmkeresővel és fájlválasztóval" width="350"></a></td>
   </tr>
+  <tr>
+    <td colspan="2" align="center" valign="top"><strong>Összetett keresés</strong><br><a href="https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/images/08-osszetett-kereses.png"><img src="images/previews/08-osszetett-kereses.png" alt="A lenyitott összetett kereső csoportosított film- és feliratszűrőkkel" width="350"></a></td>
+  </tr>
 </table>
 
 ## Telepítés

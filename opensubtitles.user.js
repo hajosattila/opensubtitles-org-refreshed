@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OpenSubtitles.org Refreshed
 // @namespace    https://www.opensubtitles.org/hu/
-// @version      1.10.2
+// @version      1.10.3
 // @description  Klasszikus OpenSubtitles, egy kis ráncfelvarrással.
 // @updateURL    https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js
 // @downloadURL  https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js
@@ -1312,9 +1312,10 @@
         .os-header-centered .header .top_info_right { grid-area: 1 / 3; justify-self: end; }
 
         .os-header-centered .bar { height: auto; margin: 3px 0 0; }
+        .os-header-centered:has(#search_field #searchform) .bar { padding-bottom: 10px; }
         .os-header-centered .bar > ul { display: flex; justify-content: center; flex-wrap: wrap; }
         .os-header-centered .bar li { float: none; }
-        .os-header-centered #search_field { margin-block-start: 9px; background-image: none; padding: 3px 8px; }
+        .os-header-centered #search_field { background-image: none; padding: 3px 8px; }
         .os-header-centered .os-search-row {
             display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
             min-height: 40px; gap: 4px 8px;

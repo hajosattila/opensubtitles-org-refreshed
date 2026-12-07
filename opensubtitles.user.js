@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OpenSubtitles.org Refreshed
 // @namespace    https://www.opensubtitles.org/hu/
-// @version      1.9.0
+// @version      1.9.1
 // @description  Klasszikus OpenSubtitles, egy kis ráncfelvarrással.
 // @updateURL    https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js
 // @downloadURL  https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js
@@ -42,7 +42,7 @@
     const filmPage = Boolean(table && /\/(?:idmovie|idmovieimdb)-\d+(?:\/|$)/i.test(location.pathname));
     const searchPage = /^\/(?:[a-z]{2,3}\/)?search(?:\/|$)/i.test(location.pathname)
         ? document.querySelector('.content:has(#searchform)') : null;
-    const home = !table && /^\/(?:[a-z]{2,3}(?:\/search\/subs)?\/?)?$/i.test(location.pathname)
+    const home = !table && /^\/(?:[a-z]{2,3}(?:\/search(?:\/subs)?)?\/?|search\/?)?$/i.test(location.pathname)
         ? document.querySelector('.content:has(#searchform)') : null;
     if ((!table && !home && !searchPage) || table?.classList.contains('os-list') ||
         home?.classList.contains('os-home') || (!table && searchPage?.classList.contains('os-header-centered'))) return;

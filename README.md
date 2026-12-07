@@ -1,6 +1,6 @@
 # OpenSubtitles.org Refreshed
 
-Ezzel a szkripttel a jól ismert **OpenSubtitles.org** kap egy kis frissítést. A színek ismerősek, a keresés és a feliratok közötti böngészés viszont kényelmesebb.
+Az **OpenSubtitles.org Refreshed** a klasszikus oldal színvilágát viszi tovább, poszteres találati listával és olvashatóbb keresési javaslatokkal. Ha kiválasztasz egy filmet, az összes feliratverzióját egy közös poszter alatt böngészheted. Egy találatot lenyitva rögtön látod a letölthető fájlokat, a feltöltő megjegyzését és a hozzászólásokat.
 
 [![Telepítés](https://img.shields.io/badge/Telep%C3%ADt%C3%A9s-userscript-34713c?style=for-the-badge)](https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js)
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OpenSubtitles.org Refreshed
 // @namespace    https://www.opensubtitles.org/hu/
-// @version      1.10.4
+// @version      1.11.0
 // @description  Klasszikus OpenSubtitles, egy kis ráncfelvarrással.
 // @updateURL    https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js
 // @downloadURL  https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js
@@ -891,6 +891,75 @@
         schedule();
     }
 
+    function styleSearchFilters(panel) {
+        const groups = [...panel.querySelectorAll(':scope > fieldset:has(> table)')];
+        if (!groups.length) return;
+        const layout = make('div', 'os-filter-groups');
+        panel.classList.add('os-advanced-panel');
+        groups[0].before(layout);
+
+        const control = 'input:not([type="hidden"]), select';
+        for (const group of groups) {
+            const table = group.querySelector(':scope > table');
+            const fields = make('div', 'os-filter-fields');
+            for (const row of table.rows) {
+                const cells = [...row.cells];
+                for (let index = 0; index < cells.length; index++) {
+                    const cell = cells[index];
+                    const caption = textOf(cell);
+                    const next = cells[index + 1];
+                    if (caption && !cell.children.length && next?.querySelector(control)) {
+                        const inputs = [...next.querySelectorAll(control)];
+                        const field = make(inputs.length === 1 ? 'label' : 'div', 'os-filter-field');
+                        if (inputs[0].type === 'checkbox') field.classList.add('os-filter-check');
+                        const label = caption.replace(/:$/, '');
+                        const values = make('span', 'os-filter-values');
+                        values.append(...next.childNodes);
+                        if (inputs.length > 1) {
+                            const sign = inputs.find(input => input.matches('select[name$="Sign"]'));
+                            for (const input of inputs) {
+                                const symbols = input === sign ? [...sign.options].map(option => option.text).join(' / ') : '';
+                                input.setAttribute('aria-label', symbols ? `${label} (${symbols})` : label);
+                            }
+                        }
+                        field.append(make('span', '', label), values);
+                        fields.append(field);
+                        index++;
+                        continue;
+                    }
+
+                    const icons = [...cell.querySelectorAll(':scope > img[alt]')];
+                    if (icons.length && icons.every(icon => icon.nextElementSibling?.matches('input[type="checkbox"]'))) {
+                        const checks = make('div', 'os-filter-flags');
+                        for (const icon of icons) {
+                            const label = make('label', 'os-filter-check');
+                            label.append(icon.nextElementSibling, make('span', '', icon.alt));
+                            checks.append(label);
+                            icon.remove();
+                        }
+                        fields.append(checks);
+                    }
+                    if (cell.children.length || textOf(cell)) {
+                        const extra = make('div', 'os-filter-extra');
+                        const multi = cell.querySelector('a[href$="/multisearch"]');
+                        if (multi && textOf(multi) === 'Összetett keresés') multi.textContent = 'Keresés külön oldalon';
+                        extra.append(...cell.childNodes);
+                        fields.append(extra);
+                    }
+                }
+            }
+            table.replaceWith(fields);
+            layout.append(group);
+        }
+    }
+
+    function watchSearchPanel(toggle, panel) {
+        toggle.setAttribute('aria-controls', panel.id);
+        const sync = () => toggle.setAttribute('aria-expanded', String(getComputedStyle(panel).display !== 'none'));
+        sync();
+        new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ['style'] });
+    }
+
     function centerHeader(page) {
         if (!page || page.classList.contains('os-header-centered')) return;
         const form = page?.querySelector('#search_field #searchform');
@@ -919,12 +988,20 @@
         const panel = form.querySelector('#advanced_search');
         if (advanced && panel) {
             moveToSearchRow(advanced, 'os-search-advanced');
-            advanced.setAttribute('aria-controls', panel.id);
-            const sync = () => advanced.setAttribute('aria-expanded', String(
-                Boolean(panel.style.display && panel.style.display !== 'none')
-            ));
-            sync();
-            new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ['style'] });
+            styleSearchFilters(panel);
+            watchSearchPanel(advanced, panel);
+            const more = panel.querySelector('a[href*="toggleLayer(\'very_advanced_search\')"]');
+            const extraPanel = form.querySelector('#very_advanced_search');
+            if (more && extraPanel) {
+                styleSearchFilters(extraPanel);
+                if (textOf(more) === 'Nagyon összetett keresés') {
+                    more.textContent = 'További szűrők';
+                    const legend = extraPanel.querySelector('legend');
+                    if (legend) legend.textContent = 'Feltöltő és azonosítók';
+                }
+                more.classList.add('os-filter-more');
+                watchSearchPanel(more, extraPanel);
+            }
         }
 
         const indicator = page.querySelector('#indicator1');
@@ -1328,18 +1405,60 @@
             box-sizing: border-box; width: min(320px, 100%); height: 26px; margin: 0;
         }
         .os-header-centered #search_submit {
-            appearance: none; box-sizing: border-box; height: 26px; margin: 0; padding: 0 10px;
-            border: 1px solid; border-radius: 4px; font: inherit;
+            appearance: none !important; box-sizing: border-box; height: 26px; margin: 0; padding: 0 10px;
+            border: 1px solid #9cbe80 !important; border-radius: 4px !important;
+            background: #d7edbc !important; color: #233020 !important; font: inherit; font-weight: 600;
         }
-        .os-header-centered #search_submit:hover { background: #c9e6a8; }
+        .os-header-centered #search_submit:hover { background: #c9e6a8 !important; }
         .os-header-centered #search_submit:focus-visible { outline: 2px solid #185da0; outline-offset: 2px; }
         .os-header-centered .os-search-row .ui-multiselect { min-height: 26px; margin: 0; }
-        .os-search-advanced a {
+        .os-search-advanced a, .os-filter-more {
             display: inline-flex; align-items: center; box-sizing: border-box; min-height: 26px;
-            padding: 2px 8px; border: 1px solid #9ec068; background: #e8f4d5; white-space: nowrap;
+            padding: 2px 8px; border: 1px solid #9ec068; border-radius: 4px; background: #f8fbf5;
+            color: #185da0; text-decoration: none; white-space: nowrap;
         }
-        .os-search-advanced a[aria-expanded="true"] { background: #c9e6a8; }
+        :is(.os-search-advanced a, .os-filter-more):is(:hover, [aria-expanded="true"]) { background: #e8f4d5; }
         .os-search-indicator { display: contents; }
+
+        .os-advanced-panel { padding: 4px 4px 6px; }
+        .os-filter-groups {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+        }
+        .os-filter-groups > fieldset {
+            min-width: 0; margin: 0 !important; padding: 8px 10px 10px;
+            border: 1px solid #c9d6bb !important; border-radius: 4px; background: #f8fbf5;
+        }
+        .os-filter-groups > fieldset:last-child:nth-child(odd) { grid-column: 1 / -1; }
+        .os-filter-groups legend {
+            margin: 0; padding: 2px 6px; border: 0; border-radius: 3px; background: #e8f4d5;
+            color: #233020; font-weight: 600;
+        }
+        .os-filter-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+        .os-filter-groups > fieldset:last-child:nth-child(odd) .os-filter-fields {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        .os-filter-field { display: grid; align-content: start; gap: 3px; min-width: 0; }
+        .os-filter-values { display: flex; align-items: center; gap: 4px; min-width: 0; }
+        .os-filter-fields :is(input[type="text"], select) {
+            box-sizing: border-box; width: 100%; min-width: 0; min-height: 26px; padding: 3px 6px;
+            border: 1px solid #aebfa2; border-radius: 4px; background: #fff; color: #233020; font: inherit;
+        }
+        .os-filter-fields select[name$="Sign"] { flex: 0 0 42px; }
+        .os-filter-check { display: flex; align-items: center; gap: 6px; min-width: 0; cursor: pointer; }
+        .os-filter-field.os-filter-check { flex-direction: row-reverse; justify-content: flex-end; }
+        .os-filter-check input { flex: 0 0 auto; margin: 0; accent-color: #577e32; }
+        .os-filter-flags {
+            grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+            gap: 5px 10px; padding-top: 6px;
+        }
+        .os-filter-extra { grid-column: 1 / -1; }
+        .os-filter-more { margin-top: 8px; }
+        @media (max-width: 760px) {
+            .os-filter-groups { grid-template-columns: minmax(0, 1fr); }
+            .os-filter-groups > fieldset:last-child:nth-child(odd) .os-filter-fields {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
 
         ul.ui-autocomplete.os-suggestions {
             position: fixed !important; z-index: 9999 !important; box-sizing: border-box;
@@ -1462,7 +1581,7 @@
             padding: 5px 10px; border: 1px solid #bacdae; border-radius: 4px;
             background: #f8fbf5; color: #185da0; font: inherit; cursor: pointer;
         }
-        .os-header-centered #search_submit, .os-workflow-primary, .os-workflow-fields input[type="submit"] {
+        .os-workflow-primary, .os-workflow-fields input[type="submit"] {
             background: #d7edbc; color: #233020; border-color: #9cbe80; font-weight: 600;
         }
         .os-workflow-fields input:disabled { opacity: .6; cursor: default; }

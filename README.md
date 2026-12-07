@@ -2,7 +2,7 @@
 
 <a href="https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/images/boritokep.png"><img src="images/boritokep.png" alt="Képernyőkép az OpenSubtitles.org Refreshed felületéről" width="840"></a>
 
-Az **OpenSubtitles.org Refreshed** a klasszikus oldal színvilágát viszi tovább, poszteres találati listával és olvashatóbb keresési javaslatokkal. Ha kiválasztasz egy filmet, az összes feliratverzióját egy közös poszter alatt böngészheted. Egy találatot lenyitva rögtön látod a letölthető fájlokat, a feltöltő megjegyzését és a hozzászólásokat.
+Az **OpenSubtitles.org Refreshed** a klasszikus oldal színvilágát viszi tovább, poszteres találati listával és olvashatóbb keresési javaslatokkal. Már a találati listában láthatod, melyik release-ekhez passzol egy felirat. Ha kiválasztasz egy filmet, az összes feliratverzióját egy közös poszter alatt böngészheted. Egy találatot lenyitva rögtön látod a letölthető fájlokat, a feltöltő megjegyzését és a hozzászólásokat.
 
 [![Telepítés](https://img.shields.io/badge/Telep%C3%ADt%C3%A9s-userscript-34713c?style=for-the-badge)](https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js)
 

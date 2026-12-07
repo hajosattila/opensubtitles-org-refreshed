@@ -2,7 +2,7 @@
 // @name         OpenSubtitles.org Refreshed
 // @namespace    opensubtitles-local
 // @version      1.9.0
-// @description  Poszteres feliratlista
+// @description  Klasszikus OpenSubtitles, egy kis ráncfelvarrással.
 // @updateURL    https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js
 // @downloadURL  https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js
 // @match        https://opensubtitles.org/*

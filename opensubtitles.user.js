@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OpenSubtitles.org Refreshed
 // @namespace    https://www.opensubtitles.org/hu/
-// @version      1.11.0
+// @version      1.11.1
 // @description  Klasszikus OpenSubtitles, egy kis ráncfelvarrással.
 // @updateURL    https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js
 // @downloadURL  https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js
@@ -554,6 +554,7 @@
             const label = textOf(a);
             const size = label.match(/\s*\(([\d.,\s]+)\s*(?:bájt|bytes?)\)$/i);
             const name = size ? label.slice(0, size.index).trim() : label;
+            job.setEpisodeTitle?.(name);
             const bytes = size ? Number(size[1].replace(/\D/g, '')) : 0;
             const displaySize = bytes > 0
                 ? (bytes / 1024).toLocaleString('hu-HU', { maximumFractionDigits: 1 }) + ' KiB'
@@ -640,9 +641,25 @@
         }
         const releaseIsTitle = Boolean(sharedFilmTitle && listRelease);
         const rowTitle = link(download.href, releaseIsTitle ? listRelease : name, 'os-title');
+        const seriesTitle = !releaseIsTitle && name.match(/^([„“"][^"”]+["”])(?=\s+\S)/);
+        const setEpisodeTitle = seriesTitle && (source => {
+            const episode = source.match(/(?:^|[^a-z0-9])S(\d{1,2})E(\d{1,3})(?:E\d{1,3})*(?![a-z0-9])/i);
+            if (!episode || /\bS\d{1,2}E\d{1,3}\b/i.test(rowTitle.textContent)) return;
+            const code = 'S' + episode[1].padStart(2, '0') + 'E' + episode[2].padStart(2, '0');
+            rowTitle.textContent = seriesTitle[0] + ' ' + code + name.slice(seriesTitle[0].length);
+        });
+        if (setEpisodeTitle) setEpisodeTitle(listRelease);
         top.append(rowTitle);
         const actions = make('div', 'os-line os-actions');
         for (const check of row.querySelectorAll('input[type="checkbox"]')) actions.append(check);
+        const date = row.querySelector('time');
+        const dateText = date?.dateTime?.slice(0, 19).replace('T', ' ') || textOf(date);
+        if (dateText) {
+            const timestamp = make('time', 'os-card-date', dateText);
+            if (date.dateTime) timestamp.dateTime = date.dateTime;
+            timestamp.setAttribute('aria-label', 'Feltöltés dátuma: ' + dateText);
+            actions.append(timestamp);
+        }
         const downloadLink = link(download.href, 'Letöltés');
         downloadLink.title = textOf(download);
         actions.append(downloadLink);
@@ -653,8 +670,6 @@
         if (releaseIsTitle) release.classList.add('os-film-releases');
         const file = make('div', 'os-subtitle-filename');
         const meta = make('div', 'os-line');
-        const date = row.querySelector('time');
-        field(meta, 'Dátum', date?.dateTime?.slice(0, 19).replace('T', ' ') || textOf(date));
         field(meta, 'FPS', textOf(date?.closest('td')?.querySelector('.p')));
         const format = field(meta, 'Formátum', textOf(download.closest('td').querySelector('.p')));
 
@@ -697,7 +712,8 @@
         detail.hash = '';
         const series = (tooltip || shown).match(/^[„“"]([^"”]+)["”]\s+(?!\(\d{4}\)$)\S/)?.[1];
         const year = Number(shown.match(/\((\d{4})\)$/)?.[1]);
-        const job = { detail, cover, file, meta, release, format, panel: panelContent, imdbId, series, year, listRelease };
+        const job = { detail, cover, file, meta, release, format, panel: panelContent, imdbId, series, year, listRelease,
+            setEpisodeTitle: setEpisodeTitle || undefined };
         jobs.set(card, job);
 
         const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -1365,7 +1381,8 @@
             display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
             overflow: hidden; margin: 0;
         }
-        .os-actions { margin-left: auto; }
+        .os-actions { margin-left: auto; justify-content: flex-end; }
+        .os-card-date { white-space: nowrap; font-variant-numeric: tabular-nums; }
         .os-footer { margin-top: auto; padding-top: 3px; }
         .os-imdb { display: inline-flex; align-items: center; gap: 3px; }
 

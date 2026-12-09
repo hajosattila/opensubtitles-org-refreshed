@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OpenSubtitles.org Refreshed
 // @namespace    https://www.opensubtitles.org/hu/
-// @version      1.11.2
+// @version      1.11.3
 // @description  Klasszikus OpenSubtitles, egy kis ráncfelvarrással.
 // @updateURL    https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js
 // @downloadURL  https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js
@@ -641,15 +641,17 @@
         }
         const releaseIsTitle = Boolean(sharedFilmTitle && listRelease);
         const rowTitle = link(download.href, releaseIsTitle ? listRelease : name, 'os-title');
+        const titleGroup = make('span', 'os-title-group');
+        titleGroup.append(rowTitle);
         const seriesTitle = !releaseIsTitle && name.match(/^([„“"][^"”]+["”])(?=\s+\S)/);
         const setEpisodeTitle = seriesTitle && (source => {
             const episode = source.match(/(?:^|[^a-z0-9])S(\d{1,2})E(\d{1,3})(?:E\d{1,3})*(?![a-z0-9])/i);
-            if (!episode || /\bS\d{1,2}E\d{1,3}\b/i.test(rowTitle.textContent)) return;
+            if (!episode || titleGroup.childElementCount > 1 || /\bS\d{1,2}E\d{1,3}\b/i.test(name)) return;
             const code = 'S' + episode[1].padStart(2, '0') + 'E' + episode[2].padStart(2, '0');
-            rowTitle.textContent = name + ' - ' + code;
+            titleGroup.append(' ', make('span', 'os-episode-code', '- ' + code));
         });
         if (setEpisodeTitle) setEpisodeTitle(listRelease);
-        top.append(rowTitle);
+        top.append(titleGroup);
         const actions = make('div', 'os-line os-actions');
         for (const check of row.querySelectorAll('input[type="checkbox"]')) actions.append(check);
         const date = row.querySelector('time');
@@ -1330,6 +1332,8 @@
         .os-card-heading { margin-block-end: 1lh; }
         .os-flag .flag { margin: 0; }
         .os-title { font-size: 14px; font-weight: bold; }
+        .os-title-group { min-width: 0; }
+        .os-episode-code { white-space: nowrap; font-size: 14px; }
         .os-detail-panel { overflow: hidden; overflow-anchor: none; cursor: auto; }
         .os-detail-content {
             padding: 8px 10px; margin-top: 5px; background: #f8fbf5;

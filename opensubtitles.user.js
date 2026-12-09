@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OpenSubtitles.org Refreshed
 // @namespace    https://www.opensubtitles.org/hu/
-// @version      1.11.1
+// @version      1.11.2
 // @description  Klasszikus OpenSubtitles, egy kis ráncfelvarrással.
 // @updateURL    https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js
 // @downloadURL  https://raw.githubusercontent.com/hajosattila/opensubtitles-org-refreshed/main/opensubtitles.user.js
@@ -646,17 +646,18 @@
             const episode = source.match(/(?:^|[^a-z0-9])S(\d{1,2})E(\d{1,3})(?:E\d{1,3})*(?![a-z0-9])/i);
             if (!episode || /\bS\d{1,2}E\d{1,3}\b/i.test(rowTitle.textContent)) return;
             const code = 'S' + episode[1].padStart(2, '0') + 'E' + episode[2].padStart(2, '0');
-            rowTitle.textContent = seriesTitle[0] + ' ' + code + name.slice(seriesTitle[0].length);
+            rowTitle.textContent = name + ' - ' + code;
         });
         if (setEpisodeTitle) setEpisodeTitle(listRelease);
         top.append(rowTitle);
         const actions = make('div', 'os-line os-actions');
         for (const check of row.querySelectorAll('input[type="checkbox"]')) actions.append(check);
         const date = row.querySelector('time');
-        const dateText = date?.dateTime?.slice(0, 19).replace('T', ' ') || textOf(date);
+        const dateOnly = date?.dateTime?.slice(0, 10);
+        const dateText = dateOnly || textOf(date).replace(/\s+\d{1,2}:\d{2}(?::\d{2})?$/, '');
         if (dateText) {
             const timestamp = make('time', 'os-card-date', dateText);
-            if (date.dateTime) timestamp.dateTime = date.dateTime;
+            if (dateOnly) timestamp.dateTime = dateOnly;
             timestamp.setAttribute('aria-label', 'Feltöltés dátuma: ' + dateText);
             actions.append(timestamp);
         }

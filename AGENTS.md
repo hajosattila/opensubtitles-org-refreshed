@@ -1,4 +1,4 @@
-<!-- AI workflow template: 1.1.0 -->
+<!-- AI workflow template: 1.1.1 -->
 
 # OpenSubtitles.org Refreshed
 
@@ -36,6 +36,7 @@
 
 ## Testing and Release Workflow
 
+- Before pushing a build for user testing through an existing version-based update mechanism, increment its version according to project conventions so installed copies detect the update. Documentation-only changes must not bump application versions; this does not authorize a stable release.
 - The userscript is installed directly from the repository. There is no build step. Run `node --check opensubtitles.user.js` for script changes and exercise affected paths in a browser using live pages or representative saved HTML. Distinguish fixture checks from live checks and report what remains unverified.
 - Where an established testing branch exists, implement, validate, commit and push development changes there first. If the active branch differs from the designated development branch, report it and obtain permission before switching. Without a testing branch, follow the established current-branch workflow.
 - After a testing push, report the commit, validation, unverified behavior and the simplest existing way to try the change. Wait for release approval.

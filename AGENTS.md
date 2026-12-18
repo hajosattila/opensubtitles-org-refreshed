@@ -1,4 +1,4 @@
-<!-- AI workflow template: 1.1.1 -->
+<!-- AI workflow template: 1.1.2 -->
 
 # OpenSubtitles.org Refreshed
 
@@ -23,26 +23,30 @@
 
 ## Model and Reasoning Recommendations
 
-- Assess complexity before implementation. Recommend a lighter model or lower reasoning for routine work, or escalation for complex work. Briefly explain the recommendation when useful.
-- After repeated failures, pause and report the blocker instead of making speculative changes.
-- Never claim unconfirmed model switches or invent token, quota or context statistics.
+- Assess task complexity. Recommend a different model or reasoning level only when materially useful; do not interrupt routine work or acknowledgements for model changes.
+- Pause and report concrete blockers after repeated failures instead of making speculative changes.
+- Never claim unconfirmed model switches or invent token, quota, or context statistics.
 
 ## Session Lifecycle and Completion
 
-- Continue related work and flag stale or conflicting context. Recommend a fresh session for unrelated objectives or unreliable context.
-- End implementation tasks with a concise status, changed files, validation, limitations and a next-step model or reasoning recommendation when useful.
-- Include one session recommendation: CONTINUE for related work remaining, NEW SESSION for fresh context needed, or CLOSE for a completed objective.
-- Preserve the necessary handoff state. Session closure never authorizes release.
+- Continue clearly requested work without unnecessary confirmation. Ask only about genuine blockers or consequential ambiguity; do not invent new tasks.
+- At task completion, briefly report status, changed files, validation, limitations, and model/reasoning advice if useful.
+- CONTINUE, NEW SESSION, and CLOSE are advisory status labels, not commands or approval requests. Do not require the user to repeat them. Recommend a fresh session for unrelated objectives or unreliable context, not length alone.
+- Preserve necessary handoff state. Session closure never authorizes release.
 
 ## Testing and Release Workflow
 
-- Before pushing a build for user testing through an existing version-based update mechanism, increment its version according to project conventions so installed copies detect the update. Documentation-only changes must not bump application versions; this does not authorize a stable release.
+- On the existing non-production development branch selected or designated for the task, implement, validate, commit and push in-scope changes without separate approval. Use the established development branch when appropriate; switch to a clearly designated existing branch only when safe, otherwise ask. Preserve independent tracks and unrelated work.
+- Before pushing changes for user testing through an existing version-based update mechanism, increment the version according to project conventions and verify the update target. Documentation-only changes must not bump application versions.
+- After a development push, report the commit, version if applicable, checks, limitations and the simplest test method. Continue remaining requested work without waiting for release approval; manual user testing is optional unless project rules require it, and must not be claimed unless confirmed.
+- Publishing application changes to main, production, or a stable release requires explicit approval for that destination and change (e.g. "mehet main-be"). Plain "mehet", routine acknowledgements and session labels are not release approval. Explicitly requested documentation-only pushes do not authorize an application release.
+- If only main exists, follow the established workflow: prepare and validate changes locally, and obtain release approval before publishing application changes. Do not create branches automatically.
+- After release approval, follow the existing project-specific versioning, changelog, and synchronization rules. Preserve unrelated experimental changes.
+- Do not introduce beta versioning, new branches, CI/CD workflows or additional testing infrastructure without explicit approval. Use existing checks and report their limitations.
+- Record pending releases and relevant commits and verification limits in PROJECT_STATE.md at necessary handoffs.
+
 - The userscript is installed directly from the repository. There is no build step. Run `node --check opensubtitles.user.js` for script changes and exercise affected paths in a browser using live pages or representative saved HTML. Distinguish fixture checks from live checks and report what remains unverified.
-- Where an established testing branch exists, implement, validate, commit and push development changes there first. If the active branch differs from the designated development branch, report it and obtain permission before switching. Without a testing branch, follow the established current-branch workflow.
-- After a testing push, report the commit, validation, unverified behavior and the simplest existing way to try the change. Wait for release approval.
-- The raw script on `main` is the install and update source. Publishing a completed change to `main`, deploying to production or creating a stable release requires explicit approval for that change. A development request alone is insufficient. An unambiguous “mehet” after the testing handoff counts as approval. Manual user testing is optional and must be confirmed before claiming it occurred.
-- After approval, follow the existing release, versioning, changelog and branch synchronization practices. Released script changes use the `@version` metadata. Documentation-only changes leave it untouched. Preserve unrelated work on testing and independent branches.
-- Do not introduce beta versioning, new branches, CI/CD workflows or additional testing infrastructure without explicit approval. Use the existing checks and report their limitations.
+- The raw script on `main` is the install and update source. Released script changes use the `@version` metadata. Documentation-only changes leave it untouched.
 
 ## Documentation Maintenance
 

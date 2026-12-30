@@ -2,8 +2,10 @@
 
 ## Remote checkpoint and verification
 
+- Workflow: 1.2.1; remote ref: `refs/heads/main`. This documentation migration does not change implementation or acceptance status. Existing branch-specific status and pending work remain authoritative. Resume an explicit EXIT handoff on its recorded branch; defaults apply only to fresh tasks. Do not treat the latest tip alone as proof of a prior EXIT checkpoint.
+
 - Repository: `hajosattila/opensubtitles-org-refreshed`; checkpoint branch: `main`.
-- Pre-migration remote tip: `bbdcd69fe3cf1dbd38ee0622918440f61f3aa631`. The workflow-only commit containing this section is the new checkpoint; resolve its full SHA from the live branch ref or the file history. Verify ancestry before resuming.
+- Verified pre-state-update checkpoint: `2837715d0b6b9f8df790c5b995e5d450f5d53531`. Verify live ref and ancestry before resuming; the subsequent state-only commit extends this checkpoint.
 - Application version verified in the pre-migration remote source: `1.11.3`. No application changes, version bump, release, or acceptance decision are part of this migration.
 - Existing acceptance, pending work, and historical checks remain as documented below. This migration verifies repository metadata and documentation diffs only; no new application runtime, build, external sync, or deployment validation was performed.
 

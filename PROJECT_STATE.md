@@ -1,5 +1,12 @@
 # Project State
 
+## Remote checkpoint and verification
+
+- Repository: `hajosattila/opensubtitles-org-refreshed`; checkpoint branch: `main`.
+- Pre-migration remote tip: `bbdcd69fe3cf1dbd38ee0622918440f61f3aa631`. The workflow-only commit containing this section is the new checkpoint; resolve its full SHA from the live branch ref or the file history. Verify ancestry before resuming.
+- Application version verified in the pre-migration remote source: `1.11.3`. No application changes, version bump, release, or acceptance decision are part of this migration.
+- Existing acceptance, pending work, and historical checks remain as documented below. This migration verifies repository metadata and documentation diffs only; no new application runtime, build, external sync, or deployment validation was performed.
+
 OpenSubtitles.org Refreshed is a working browser userscript for the legacy site, with a Hungarian UI focus. This state describes `main`, the sole branch present on the remote when documented. It serves userscript **1.11.3** through the raw-file install and update URLs. No testing branch or pending testing release was found.
 
 ## Code Map

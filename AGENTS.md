@@ -1,10 +1,10 @@
-<!-- AI workflow template: 1.2.2 -->
+<!-- AI workflow template: 1.2.3 -->
 
 # OpenSubtitles.org Refreshed
 
 ## Session Initialization
 - Read AGENTS.md and the selected branch's PROJECT_STATE.md. The verified repository is the source of truth for implementation; explicit user instructions govern scope.
-- Distinguish FRESH from RESUME before selecting a branch. Explicit redirection wins; otherwise RESUME uses the EXIT repository, branch and full checkpoint SHA, or an unambiguous durable branch-specific record. Defaults apply only to FRESH.
+- An explicit user-selected branch or EXIT handoff takes precedence. For a bare ENTRY, discover the latest published EXIT across eligible remote branches using the branch-bound UTC marker in PROJECT_STATE.md; never infer RESUME from the default branch, newest ordinary commit, or an arbitrary branch-specific record. Read markers from actual remote tips, without checking out other branches. Locate the marker-introducing commit in first-parent history and verify ancestry. Missing, tied, invalid or unverified continuation context blocks RESUME; defaults apply only to an explicit FRESH task.
 - Query the live remote ref, fetch the exact branch even if excluded by the fetch refspec, and verify HEAD, upstream, working tree (including relevant untracked files), and ahead/behind/divergence. Verify that the expected checkpoint is an ancestor of both remote tip and checked-out HEAD. A newer tip is acceptable if continuity is proven and synchronization is safe. Missing/conflicting context, unsafe divergence or threatened local work blocks continuation; never silently fall back, reset or clean.
 
 ## Scope and Efficiency
@@ -13,7 +13,7 @@
 
 ## Documentation and Authority
 - AGENTS.md contains durable user-approved rules; PROJECT_STATE.md contains current branch-specific facts, accepted decisions, unresolved issues and next authorized objectives. Neither is a chronological log. Keep both concise and provider-independent.
-- Do not turn one-off tasks, historical actions, links, inferred preferences or external service mentions into permanent rules, recurring tasks or release dependencies. Preserve historical facts as facts. Remove obsolete or demonstrably unauthorized obligations; flag genuinely ambiguous rules without inventing replacements. New permanent project-specific rules require explicit user approval.
+- Do not turn one-off tasks, historical actions, links, inferred preferences or external service mentions into permanent rules, recurring tasks or release dependencies. Never revive explicitly superseded or removed rules from stale context; current explicit user directions take precedence. Preserve historical facts as facts. Remove obsolete or demonstrably unauthorized obligations; flag genuinely ambiguous rules without inventing replacements. New permanent project-specific rules require explicit user approval.
 - Update state at meaningful milestones and handoffs; change permanent rules only when authorized. Preserve independent tracks. Do not duplicate README/changelog content or create AI-specific files without approval. Never store secrets or sensitive personal data.
 
 ## Development and Release
@@ -25,7 +25,7 @@
 ## Checkpoints and Handoff
 - Save substantial authorized work at meaningful milestones, before test delivery and before session/model/workspace changes. Local commits, stashes, generated artifacts and chat summaries are not durable source backups. Unaccepted work remains WIP.
 - Use only an existing authorized remote destination. Verify live ref, upstream, staged scope, full outgoing commit range and diff; preserve unrelated staged/unstaged/untracked work. No secrets, force push, history rewrite or unsafe branch switching. Check whether push, CI or version changes distribute code; do not bypass release approval. If unsafe, request an approved non-distribution checkpoint target.
-- On EXIT, reconcile authorized work and update branch-specific state with version (if applicable), implementation commits, acceptance, checks/limits and next objective. Commit only authorized work and necessary documentation; no empty commits. Verify the final full SHA directly against the remote ref after push, or verify the existing checkpoint if unchanged. Do not embed a commit's own SHA in its contents.
+- On EXIT, reconcile authorized work and update branch-specific state with version (if applicable), implementation commits, acceptance, checks/limits and next objective. Replace the single branch-bound marker in PROJECT_STATE.md with `<!-- workflow-exit: <UTC RFC3339 timestamp> | <exact branch name> -->` before the final handoff commit; a marker is published only when its commit reaches the authorized remote branch. Never copy another branch's marker, invent historical markers or create markers during INIT, ENTRY, migrations or releases. A marker-only state change is necessary when recording an EXIT; no empty commits. Commit only authorized work and necessary documentation; no empty commits. Verify the final full SHA directly against the remote ref after push, or verify the existing checkpoint if unchanged. Do not embed a commit's own SHA in its contents; the marker-introducing commit is the EXIT checkpoint.
 - CLOSE requires all necessary authorized work and handoff documentation in the verified remote checkpoint. Otherwise report HANDOFF BLOCKED, exact missing work and safe recovery options; do not claim closure or rely on workspace retention.
 
 ## Project Structure and Conventions

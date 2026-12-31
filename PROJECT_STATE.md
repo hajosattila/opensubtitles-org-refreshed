@@ -1,9 +1,9 @@
 # Project State
 
-## Workflow 1.2.2 checkpoint
+## Workflow 1.2.3 — checkpoint reference
 
 - Repository: `hajosattila/opensubtitles-org-refreshed`; state branch: `main`; remote ref: `refs/heads/main`.
-- Verified pre-migration remote tip: `f7c7ec016858ca1e93e7030ea7bfc1b681e5d469`. This documentation-only commit extends that tip. Explicit EXIT checkpoints remain authoritative for RESUME; verify the live ref and ancestry.
+- Verified pre-1.2.2 migration remote tip: `f7c7ec016858ca1e93e7030ea7bfc1b681e5d469`. The 1.2.2 documentation migration extended that tip. Explicit EXIT checkpoints remain authoritative for RESUME; verify the live ref and ancestry.
 - Earlier recorded checkpoint: `2837715d0b6b9f8df790c5b995e5d450f5d53531`. Previously verified application version: `1.11.3`.
 - Implementation, versions, acceptance and pending work are unchanged. Only documentation and remote metadata are verified by this migration.
 

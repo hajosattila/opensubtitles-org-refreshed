@@ -1,13 +1,11 @@
 # Project State
 
-## Remote checkpoint and verification
+## Workflow 1.2.2 checkpoint
 
-- Workflow: 1.2.1; remote ref: `refs/heads/main`. This documentation migration does not change implementation or acceptance status. Existing branch-specific status and pending work remain authoritative. Resume an explicit EXIT handoff on its recorded branch; defaults apply only to fresh tasks. Do not treat the latest tip alone as proof of a prior EXIT checkpoint.
-
-- Repository: `hajosattila/opensubtitles-org-refreshed`; checkpoint branch: `main`.
-- Verified pre-state-update checkpoint: `2837715d0b6b9f8df790c5b995e5d450f5d53531`. Verify live ref and ancestry before resuming; the subsequent state-only commit extends this checkpoint.
-- Application version verified in the pre-migration remote source: `1.11.3`. No application changes, version bump, release, or acceptance decision are part of this migration.
-- Existing acceptance, pending work, and historical checks remain as documented below. This migration verifies repository metadata and documentation diffs only; no new application runtime, build, external sync, or deployment validation was performed.
+- Repository: `hajosattila/opensubtitles-org-refreshed`; state branch: `main`; remote ref: `refs/heads/main`.
+- Verified pre-migration remote tip: `f7c7ec016858ca1e93e7030ea7bfc1b681e5d469`. This documentation-only commit extends that tip. Explicit EXIT checkpoints remain authoritative for RESUME; verify the live ref and ancestry.
+- Earlier recorded checkpoint: `2837715d0b6b9f8df790c5b995e5d450f5d53531`. Previously verified application version: `1.11.3`.
+- Implementation, versions, acceptance and pending work are unchanged. Only documentation and remote metadata are verified by this migration.
 
 OpenSubtitles.org Refreshed is a working browser userscript for the legacy site, with a Hungarian UI focus. This state describes `main`, the sole branch present on the remote when documented. It serves userscript **1.11.3** through the raw-file install and update URLs. No testing branch or pending testing release was found.
 
